@@ -18,7 +18,7 @@ jobs:
       run: |
         # Create dummy Firebase config files for CI builds
         mkdir -p android/app
-        echo '{"project_info":{"project_id":"agroflow-ci"},"client":[{"client_info":{"android_client_info":{"package_name":"com.example.agroflow"}},"api_key":[{"current_key":"dummy"}],"services":{"appinvite_service":{}}}]}' > android/app/google-services.json
+        echo '{"project_info":{"project_number":"000000000000","project_id":"agroflow-ci","storage_bucket":"agroflow-ci.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:000000000000:android:0000000000000000","android_client_info":{"package_name":"com.example.agroflow"}},"oauth_client":[],"api_key":[{"current_key":"AIzaSyCI0000000000000000000000000000"}],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}],"configuration_version":"1"}' > android/app/google-services.json
         
         mkdir -p ios/Runner
         echo '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>PROJECT_ID</key><string>agroflow-ci</string><key>BUNDLE_ID</key><string>com.example.agroflow</string><key>API_KEY</key><string>dummy</string></dict></plist>' > ios/Runner/GoogleService-Info.plist
@@ -42,7 +42,7 @@ jobs:
       run: flutter doctor -v
       
     - name: Generate code (Hive adapters)
-      run: flutter packages pub run build_runner build --delete-conflicting-outputs
+      run: dart run build_runner build --delete-conflicting-outputs
       
     - name: Build APK
       run: flutter build apk --release --verbose

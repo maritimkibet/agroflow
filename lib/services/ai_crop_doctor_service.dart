@@ -44,9 +44,13 @@ class AICropDoctorService {
   }
 
   Future<Map<String, dynamic>> _callVisionAPI(String base64Image) async {
+    const apiKey = String.fromEnvironment('VISION_API_KEY');
+    if (apiKey.isEmpty) {
+      return _getMockDiagnosis();
+    }
     try {
       // Use Google Vision API for plant disease detection
-      const apiKey = '***REMOVED-GEMINI-KEY***'; // Replace with your actual API key
+      const apiKey = String.fromEnvironment('VISION_API_KEY');
       const url = 'https://vision.googleapis.com/v1/images:annotate?key=$apiKey';
       
       final requestBody = {
@@ -256,13 +260,20 @@ class AICropDoctorService {
 
   // Pest identification - requires real AI implementation
   Future<Map<String, dynamic>> identifyPest(File imageFile) async {
+    const apiKey = String.fromEnvironment('VISION_API_KEY');
+    if (apiKey.isEmpty) {
+      return {
+        'error': 'Vision API key not configured (VISION_API_KEY).',
+        'note': 'Pass it at build time with --dart-define=VISION_API_KEY=<key>.',
+      };
+    }
     try {
       // Convert image to base64 for API call
       final bytes = await imageFile.readAsBytes();
       final base64Image = base64Encode(bytes);
 
       // Use Google Vision API for pest identification
-      const apiKey = '***REMOVED-GEMINI-KEY***'; // Replace with your actual API key
+      const apiKey = String.fromEnvironment('VISION_API_KEY');
       const url = 'https://vision.googleapis.com/v1/images:annotate?key=$apiKey';
       
       final requestBody = {
@@ -379,13 +390,20 @@ class AICropDoctorService {
 
   // Soil health analysis from image - requires real AI implementation
   Future<Map<String, dynamic>> analyzeSoilHealth(File imageFile) async {
+    const apiKey = String.fromEnvironment('VISION_API_KEY');
+    if (apiKey.isEmpty) {
+      return {
+        'error': 'Vision API key not configured (VISION_API_KEY).',
+        'note': 'Pass it at build time with --dart-define=VISION_API_KEY=<key>.',
+      };
+    }
     try {
       // Convert image to base64 for API call
       final bytes = await imageFile.readAsBytes();
       final base64Image = base64Encode(bytes);
 
       // Use Google Vision API for soil analysis
-      const apiKey = '***REMOVED-GEMINI-KEY***'; // Replace with your actual API key
+      const apiKey = String.fromEnvironment('VISION_API_KEY');
       const url = 'https://vision.googleapis.com/v1/images:annotate?key=$apiKey';
       
       final requestBody = {

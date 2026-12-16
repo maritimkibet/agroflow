@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../services/admin_service.dart';
+
 class AdminLoginScreen extends StatefulWidget {
   const AdminLoginScreen({super.key});
 
@@ -218,46 +220,29 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // Simple admin authentication - credentials removed for security
       final email = _emailController.text.trim().toLowerCase();
       final password = _passwordController.text;
-      
-      // Check for valid admin credentials (implement proper authentication)
-      if (email.isNotEmpty && password.isNotEmpty) {
-        // For demo purposes, accept any valid email format
-        if (email.contains('@') && password.length >= 6) {
-          if (mounted) {
-            // Show success message
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Admin login successful!'),
-                backgroundColor: Colors.green,
-              ),
-            );
-            
-            // Navigate to admin dashboard
-            Navigator.pushReplacementNamed(context, '/admin_dashboard');
-          }
-        } else {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Please enter valid credentials.'),
-                backgroundColor: Colors.red,
-                duration: Duration(seconds: 3),
-              ),
-            );
-          }
-        }
+
+      // Real credential check against AdminService (hashed in Firestore).
+      final success = await AdminService().authenticateAdmin(email, password);
+
+      if (!mounted) return;
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Admin login successful!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pushReplacementNamed(context, '/admin_dashboard');
       } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Please fill in all fields.'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Invalid admin credentials.'),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 3),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {

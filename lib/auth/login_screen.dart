@@ -47,8 +47,23 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      // For demo purposes, we'll skip password verification
-      // In a real app, you'd hash and verify the password
+      // Verify the stored salted hash; login fails closed on mismatch or
+      // on legacy accounts created before credentials were stored.
+      final email = _emailController.text.trim();
+      if (!hiveService.verifyCredential(email, _passwordController.text)) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                  'Invalid email or password.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        setState(() => _isLoading = false);
+        return;
+      }
+
       await hiveService.setCurrentUser(user);
 
       if (mounted) {

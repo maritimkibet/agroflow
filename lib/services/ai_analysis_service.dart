@@ -9,7 +9,7 @@ class AIAnalysisService {
   final HybridStorageService _storageService = HybridStorageService();
   final WeatherService _weatherService = WeatherService();
   
-  static const String _apiKey = '***REMOVED-GEMINI-KEY***'; // Replace with your actual Gemini API key
+  static const String _apiKey = String.fromEnvironment('GEMINI_API_KEY');
   static const String _apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=$_apiKey';
 
   /// Performs comprehensive analysis when app opens
@@ -114,6 +114,9 @@ Provide practical farming advice based on this analysis:''';
   }
 
   Future<String> _getAIAnalysis(String prompt) async {
+    if (_apiKey.isEmpty) {
+      throw Exception('Gemini API key not configured (GEMINI_API_KEY)');
+    }
     try {
       final body = jsonEncode({
         "contents": [

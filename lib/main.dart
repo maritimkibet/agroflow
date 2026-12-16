@@ -29,17 +29,17 @@ import 'models/product.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
+  // Firebase is optional at runtime: the app keeps working offline on Hive.
   try {
     await Firebase.initializeApp();
-    await Hive.initFlutter();
-    await HiveService().initializeHive();
   } catch (e) {
-    // Continue without Firebase if initialization fails
-    await Hive.initFlutter();
-    await HiveService().initializeHive();
+    debugPrint('Firebase initialization skipped: $e');
   }
-  
+
+  await Hive.initFlutter();
+  await HiveService().initializeHive();
+
   runApp(const MyApp());
 }
 

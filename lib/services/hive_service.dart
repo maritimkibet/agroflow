@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:hive/hive.dart';
 import '../models/crop_task.dart';
 import '../models/user.dart';
@@ -29,8 +32,17 @@ class HiveService {
       if (!Hive.isAdapterRegistered(3)) {
         Hive.registerAdapter(ProductAdapter());
       }
+      if (!Hive.isAdapterRegistered(4)) {
+        Hive.registerAdapter(ProductTypeAdapter());
+      }
+      if (!Hive.isAdapterRegistered(5)) {
+        Hive.registerAdapter(ListingTypeAdapter());
+      }
       if (!Hive.isAdapterRegistered(6)) {
         Hive.registerAdapter(CropDataAdapter());
+      }
+      if (!Hive.isAdapterRegistered(7)) {
+        Hive.registerAdapter(WateringScheduleAdapter());
       }
 
       // Open boxes
@@ -109,6 +121,28 @@ class HiveService {
 
   Future<void> logout() async {
     await settingsBox.delete('current_user_id');
+  }
+
+  // ========== Local Credential Methods ==========
+  // Salted SHA-256 hashes only; plaintext passwords are never persisted.
+  static const String _passwordSalt = 'agroflow.local.v1';
+
+  String _hashPassword(String password) =>
+      sha256.convert(utf8.encode('$_passwordSalt:$password')).toString();
+
+  String _credentialKey(String email) =>
+      'pwd_hash_${email.trim().toLowerCase()}';
+
+  Future<void> saveCredential(String email, String password) async {
+    await settingsBox.put(_credentialKey(email), _hashPassword(password));
+  }
+
+  bool hasCredential(String email) =>
+      settingsBox.containsKey(_credentialKey(email));
+
+  bool verifyCredential(String email, String password) {
+    final stored = settingsBox.get(_credentialKey(email)) as String?;
+    return stored != null && stored == _hashPassword(password);
   }
 
   List<String> getAllCrops() {

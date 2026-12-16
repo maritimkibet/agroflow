@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../config/secrets.dart';
 import 'hive_service.dart';
 import 'meta_api_service.dart';
 
@@ -32,6 +33,8 @@ class ContentIntelligenceService {
   }
 
   Future<void> _setupFacebookWebhook() async {
+    if (Secrets.metaApiKey.isEmpty || Secrets.webhookSecret.isEmpty) return;
+
     try {
       // Register webhook with Facebook
       const webhookUrl = 'https://your-app.com/webhooks/facebook';
@@ -42,8 +45,8 @@ class ContentIntelligenceService {
           'object': 'page',
           'callback_url': webhookUrl,
           'fields': 'feed',
-          'verify_token': 'agroflow_verify_token',
-          'access_token': 'your_app_access_token',
+          'verify_token': Secrets.webhookSecret,
+          'access_token': Secrets.metaApiKey,
         },
       );
       
@@ -56,6 +59,8 @@ class ContentIntelligenceService {
   }
 
   Future<void> _setupInstagramWebhook() async {
+    if (Secrets.metaApiKey.isEmpty || Secrets.webhookSecret.isEmpty) return;
+
     try {
       const webhookUrl = 'https://your-app.com/webhooks/instagram';
       
@@ -65,8 +70,8 @@ class ContentIntelligenceService {
           'object': 'instagram',
           'callback_url': webhookUrl,
           'fields': 'media',
-          'verify_token': 'agroflow_verify_token',
-          'access_token': 'your_app_access_token',
+          'verify_token': Secrets.webhookSecret,
+          'access_token': Secrets.metaApiKey,
         },
       );
       
@@ -79,6 +84,8 @@ class ContentIntelligenceService {
   }
 
   Future<void> _setupWhatsAppWebhook() async {
+    if (Secrets.metaApiKey.isEmpty || Secrets.webhookSecret.isEmpty) return;
+
     try {
       const webhookUrl = 'https://your-app.com/webhooks/whatsapp';
       
@@ -88,8 +95,8 @@ class ContentIntelligenceService {
           'object': 'whatsapp_business_account',
           'callback_url': webhookUrl,
           'fields': 'messages',
-          'verify_token': 'agroflow_verify_token',
-          'access_token': 'your_app_access_token',
+          'verify_token': Secrets.webhookSecret,
+          'access_token': Secrets.metaApiKey,
         },
       );
       
@@ -210,8 +217,10 @@ class ContentIntelligenceService {
       if (!connectionStatus['instagram']!) return {};
       
       // This would use the actual Instagram access token
+      final token = Secrets.metaApiKey;
+      if (token.isEmpty) return {};
       final response = await http.get(
-        Uri.parse('https://graph.facebook.com/$mediaId?fields=caption,media_url,media_type&access_token=INSTAGRAM_ACCESS_TOKEN'),
+        Uri.parse('https://graph.facebook.com/$mediaId?fields=caption,media_url,media_type&access_token=$token'),
       );
       
       if (response.statusCode == 200) {

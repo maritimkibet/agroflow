@@ -7,7 +7,7 @@
 .atom/
 .build/
 .buildlog/
-.history
+.history/
 .svn/
 .swiftpm/
 migrate_working_dir/
@@ -17,11 +17,6 @@ migrate_working_dir/
 *.ipr
 *.iws
 .idea/
-
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -44,6 +39,10 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Dependencies and build noise (never commit these)
+node_modules/
+*.bak
+
 # Firebase configuration files (contain sensitive data)
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
@@ -61,17 +60,20 @@ ios/Runner/Info.plist
 .env.production
 *.key
 *.pem
+**/keys/
 
 # Build secrets and sensitive configuration
 android/app/build-secrets.properties
-lib/config/secrets.dart
 **/secrets/
-**/keys/
+
+# Note: lib/config/secrets.dart is intentionally NOT ignored. It contains no
+# secret values (only String.fromEnvironment accessors) and must compile in CI.
 
 # Debug information (contains sensitive data)
 build/debug-info/
 
-# GitHub Actions will create dummy versions for CI builds
-
 # Keep Kiro AI development files for hackathon submission
 # .kiro/ directory should NOT be ignored - it contains specs, hooks, and steering files
+
+# Local history-rewrite backups
+*.bundle

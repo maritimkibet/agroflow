@@ -1,16 +1,8 @@
-// ignore_for_file: unused_field
-
 import 'package:flutter/material.dart';
-import 'dart:async';
-import '../services/hive_service.dart';
 import '../services/app_state_service.dart';
-import '../services/error_handler_service.dart';
-import 'package:firebase_database/firebase_database.dart';
 
 class SplashScreen extends StatefulWidget {
-  final DatabaseReference? databaseRef;
-
-  const SplashScreen({super.key, this.databaseRef});
+  const SplashScreen({super.key});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -19,9 +11,7 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
   late final Animation<double> _fadeAnimation;
-  final HiveService _hiveService = HiveService();
   final AppStateService _appStateService = AppStateService();
-  final ErrorHandlerService _errorHandler = ErrorHandlerService();
 
   @override
   void initState() {
@@ -43,10 +33,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     try {
       // Start animation immediately
       _animationController.forward();
-      
-      // Log startup in background without blocking
-      _logStartupInBackground();
-      
+
       // Ensure minimum splash time of 2 seconds for better UX
       await Future.delayed(const Duration(milliseconds: 2000));
       
@@ -65,12 +52,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     }
   }
 
-  void _logStartupInBackground() {
-    // Run Firebase logging in background without awaiting
-    widget.databaseRef?.child('splashCheck').set({'status': 'App started'}).catchError((e) {
-      // Firebase write failed - handled silently in production
-    });
-  }
 
   @override
   void dispose() {

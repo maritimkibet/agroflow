@@ -1,7 +1,15 @@
-import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
+
+/// Seeds and verifies admin accounts.
+///
+/// Passwords are never stored or compared in plaintext: documents keep a
+/// salted SHA-256 hash under `passwordHash`, and the initial seed password
+/// comes from the `ADMIN_INITIAL_PASSWORD` dart-define at build time. If that
+/// define is absent, seeding and credential verification fail closed.
 class AdminSetupService {
   static final AdminSetupService _instance = AdminSetupService._internal();
   factory AdminSetupService() => _instance;
@@ -9,82 +17,79 @@ class AdminSetupService {
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Initialize default admin accounts
+  static const String _seedPassword =
+      String.fromEnvironment('ADMIN_INITIAL_PASSWORD');
+
+  static const List<String> _adminEmails = [
+    'devbrian01@gmail.com',
+    'brianvocaldo@gmail.com',
+  ];
+
+  String _hash(String password) =>
+      sha256.convert(utf8.encode('agroflow.admin.v1:$password')).toString();
+
+  /// Ensure admin docs exist (without plaintext passwords) and that any
+  /// legacy plaintext `password` field is migrated to `passwordHash`.
   Future<void> initializeDefaultAdmins() async {
-    try {
-      // Force reset admin setup for this update
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('admin_setup_complete', false);
-      debugPrint('Forcing admin setup reset...');
+    if (_seedPassword.isEmpty) {
+      debugPrint(
+          'Admin seeding skipped: ADMIN_INITIAL_PASSWORD not provided.');
+      return;
+    }
 
-      final admins = [
-        {
-          'id': 'admin_brian_001',
-          'email': 'devbrian01@gmail.com',
-          'name': 'Brian Vocaldo',
-          'role': 'superAdmin',
-          'password': '***REMOVED-ADMIN-PASSWORD***', // Hardcoded password as requested
-          'permissions': [
-            'user_management',
-            'content_moderation',
-            'system_admin',
-            'analytics_view',
-            'support_tickets',
-          ],
-          'createdAt': DateTime.now().toIso8601String(),
-          'lastLogin': null,
-          'isActive': true,
-          'mustChangePassword': false, // No need to change password
-        },
-        {
-          'id': 'admin_brian_002',
-          'email': 'brianvocaldo@gmail.com',
-          'name': 'Brian Vocaldo Alt',
-          'role': 'superAdmin',
-          'password': '***REMOVED-ADMIN-PASSWORD***', // Same password
-          'permissions': [
-            'user_management',
-            'content_moderation',
-            'system_admin',
-            'analytics_view',
-            'support_tickets',
-          ],
-          'createdAt': DateTime.now().toIso8601String(),
-          'lastLogin': null,
-          'isActive': true,
-          'mustChangePassword': false,
-        },
-      ];
+    final seedHash = _hash(_seedPassword);
 
-      for (final admin in admins) {
-        try {
-          // Check if admin already exists
-          final existingAdmin = await _firestore
-              .collection('admins')
-              .where('email', isEqualTo: admin['email'])
-              .get();
+    for (final email in _adminEmails) {
+      try {
+        final existing = await _firestore
+            .collection('admins')
+            .where('email', isEqualTo: email)
+            .get();
 
-          if (existingAdmin.docs.isEmpty) {
-            await _firestore.collection('admins').doc(admin['id'] as String).set(admin);
-            debugPrint('Created admin: ${admin['email']}');
-          } else {
-            debugPrint('Admin already exists: ${admin['email']}');
+        if (existing.docs.isEmpty) {
+          await _firestore.collection('admins').add({
+            'email': email,
+            'role': 'superAdmin',
+            'passwordHash': seedHash,
+            'permissions': [
+              'user_management',
+              'content_moderation',
+              'system_admin',
+              'analytics_view',
+              'support_tickets',
+            ],
+            'createdAt': DateTime.now().toIso8601String(),
+            'lastLogin': null,
+            'isActive': true,
+            'mustChangePassword': true,
+          });
+          debugPrint('Created admin: $email');
+        } else {
+          final doc = existing.docs.first.reference;
+          final data = existing.docs.first.data();
+          final updates = <String, dynamic>{
+            'mustChangePassword': true,
+          };
+          if (data['passwordHash'] == null) {
+            updates['passwordHash'] = seedHash;
           }
-        } catch (e) {
-          debugPrint('Error creating admin ${admin['email']}: $e');
+          if (data['password'] != null) {
+            // Legacy plaintext field from earlier versions: remove it.
+            updates['password'] = FieldValue.delete();
+          }
+          await doc.update(updates);
+          debugPrint('Reconciled admin: $email');
         }
+      } catch (e) {
+        debugPrint('Error setting up admin $email: $e');
       }
-      
-      // Mark admin setup as complete
-      await prefs.setBool('admin_setup_complete', true);
-      debugPrint('Admin setup completed successfully');
-    } catch (e) {
-      debugPrint('Error initializing admins: $e');
     }
   }
 
-  // Verify admin credentials
-  Future<Map<String, dynamic>?> verifyAdminCredentials(String email, String password) async {
+  /// Verify admin credentials against the stored `passwordHash`.
+  /// Returns the admin document data on success, otherwise null.
+  Future<Map<String, dynamic>?> verifyAdminCredentials(
+      String email, String password) async {
     try {
       final adminQuery = await _firestore
           .collection('admins')
@@ -98,17 +103,16 @@ class AdminSetupService {
 
       final adminDoc = adminQuery.docs.first;
       final adminData = adminDoc.data();
-      
-      // Simple password check (in production, use proper hashing)
-      if (adminData['password'] == password) {
-        // Update last login
+      final storedHash = adminData['passwordHash'] as String?;
+
+      if (storedHash != null && storedHash == _hash(password)) {
         await adminDoc.reference.update({
           'lastLogin': DateTime.now().toIso8601String(),
         });
-        
         return adminData;
       }
-      
+
+      // Fail closed: no plaintext fallback.
       return null;
     } catch (e) {
       debugPrint('Error verifying admin credentials: $e');
@@ -116,11 +120,12 @@ class AdminSetupService {
     }
   }
 
-  // Update admin password
-  Future<bool> updateAdminPassword(String adminId, String newPassword) async {
+  /// Update an admin password, storing only the hash.
+  Future<bool> updateAdminPassword(
+      String adminId, String newPassword) async {
     try {
       await _firestore.collection('admins').doc(adminId).update({
-        'password': newPassword, // In production, hash this
+        'passwordHash': _hash(newPassword),
         'mustChangePassword': false,
         'lastPasswordChange': DateTime.now().toIso8601String(),
       });

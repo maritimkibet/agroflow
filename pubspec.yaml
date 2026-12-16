@@ -11,12 +11,11 @@ dependencies:
     sdk: flutter
 
   # UI and icons
-  cupertino_icons: ^1.0.6
+  # (cupertino_icons removed: unused)
 
   # Local data storage
   hive: ^2.2.3
   hive_flutter: ^1.1.0
-  path_provider: ^2.1.1
 
   # Notifications
   awesome_notifications: ^0.10.1
@@ -57,15 +56,11 @@ dependencies:
   # Growth features
   share_plus: ^10.0.0
   
-  # Blockchain and security
+  # Credential hashing (salted SHA-256 for local + admin auth)
   crypto: ^3.0.3
-  
-  # QR code generation
-  qr_flutter: ^4.1.0
   
   # Charts for admin dashboard
   fl_chart: ^0.68.0
-  google_generative_ai: ^0.4.7
 
 dev_dependencies:
   flutter_test:

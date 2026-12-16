@@ -101,6 +101,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       // Save user locally
       await hiveService.saveUser(newUser);
+
+      // Store a salted password hash so login can verify it.
+      await hiveService.saveCredential(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+
       await hiveService.setCurrentUser(newUser);
 
       if (mounted) {

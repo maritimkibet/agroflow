@@ -6,7 +6,7 @@ import 'platform_service.dart';
 import 'localization_service.dart';
 
 class WeatherService {
-  final String _apiKey = '***REMOVED-OPENWEATHER-KEY***';
+  final String _apiKey = const String.fromEnvironment('OPENWEATHER_API_KEY');
   final LocalizationService _localizationService = LocalizationService();
 
   /// Fetches current weather from OpenWeatherMap based on device location.
@@ -30,6 +30,10 @@ class WeatherService {
 
   /// Get weather by specific coordinates
   Future<Map<String, dynamic>?> _getWeatherByCoordinates(double lat, double lon) async {
+    if (_apiKey.isEmpty) {
+      debugPrint('OpenWeatherMap API key not configured (OPENWEATHER_API_KEY).');
+      return null;
+    }
     try {
       final url = Uri.parse(
         'https://api.openweathermap.org/data/2.5/weather'
