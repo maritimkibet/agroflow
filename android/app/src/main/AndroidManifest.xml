@@ -12,6 +12,9 @@
     
     <!-- Internet permission for API calls -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Notifications (required on Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     
     <!-- Camera feature -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />

@@ -50,12 +50,27 @@ class _LoginScreenState extends State<LoginScreen> {
       // Verify the stored salted hash; login fails closed on mismatch or
       // on legacy accounts created before credentials were stored.
       final email = _emailController.text.trim();
-      if (!hiveService.verifyCredential(email, _passwordController.text)) {
+      if (!hiveService.hasCredential(email)) {
+        // Account exists but was created before the password-hashing update.
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
-                  'Invalid email or password.'),
+                'This account was created before a security update. '
+                'Please register again.'),
+              backgroundColor: Colors.orange,
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+        setState(() => _isLoading = false);
+        return;
+      }
+      if (!hiveService.verifyCredential(email, _passwordController.text)) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Invalid email or password.'),
               backgroundColor: Colors.red,
             ),
           );

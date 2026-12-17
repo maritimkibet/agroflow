@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:hive/hive.dart';
@@ -124,25 +125,42 @@ class HiveService {
   }
 
   // ========== Local Credential Methods ==========
-  // Salted SHA-256 hashes only; plaintext passwords are never persisted.
-  static const String _passwordSalt = 'agroflow.local.v1';
+  // Per-user random salt + SHA-256. Salt is stored alongside the hash so
+  // verification doesn't require a fixed app-wide constant.
+  // Storage keys:
+  //   pwd_hash_<email>  → "<hex-salt>:<hex-hash>"
+  // Legacy accounts (no entry) are detected by hasCredential() returning false.
 
-  String _hashPassword(String password) =>
-      sha256.convert(utf8.encode('$_passwordSalt:$password')).toString();
+  static final Random _rng = Random.secure();
 
-  String _credentialKey(String email) =>
+  String _saltKey(String email) =>
       'pwd_hash_${email.trim().toLowerCase()}';
 
+  String _generateSalt() =>
+      List.generate(16, (_) => _rng.nextInt(256))
+          .map((b) => b.toRadixString(16).padLeft(2, '0'))
+          .join();
+
+  String _hashWithSalt(String password, String salt) =>
+      sha256.convert(utf8.encode('$salt:$password')).toString();
+
   Future<void> saveCredential(String email, String password) async {
-    await settingsBox.put(_credentialKey(email), _hashPassword(password));
+    final salt = _generateSalt();
+    final hash = _hashWithSalt(password, salt);
+    await settingsBox.put(_saltKey(email), '$salt:$hash');
   }
 
   bool hasCredential(String email) =>
-      settingsBox.containsKey(_credentialKey(email));
+      settingsBox.containsKey(_saltKey(email));
 
   bool verifyCredential(String email, String password) {
-    final stored = settingsBox.get(_credentialKey(email)) as String?;
-    return stored != null && stored == _hashPassword(password);
+    final stored = settingsBox.get(_saltKey(email)) as String?;
+    if (stored == null) return false;
+    final sep = stored.indexOf(':');
+    if (sep < 0) return false;
+    final salt = stored.substring(0, sep);
+    final expectedHash = stored.substring(sep + 1);
+    return _hashWithSalt(password, salt) == expectedHash;
   }
 
   List<String> getAllCrops() {

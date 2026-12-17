@@ -30,13 +30,13 @@ class AppConfig {
   static const bool enableAnalytics = true;
   static const bool enableCrashReporting = true;
   static const bool enablePerformanceMonitoring = true;
-  static const bool enableAutomation = true;
-  static const bool enableSocialMedia = true;
+  static const bool enableAutomation = false;   // screen deleted
+  static const bool enableSocialMedia = false;  // screen deleted
   static const bool enableMarketplace = true;
   static const bool enableMessaging = true;
   static const bool enableCropDoctor = true;
-  static const bool enableTraceability = true;
-  static const bool enableClimateAdaptation = true;
+  static const bool enableTraceability = false; // screen deleted
+  static const bool enableClimateAdaptation = false; // screen deleted
   
   // Storage Configuration
   static const int maxImageSizeMB = 5;

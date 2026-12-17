@@ -3,7 +3,7 @@ import 'package:uuid/uuid.dart';
 
 part 'message.g.dart';
 
-@HiveType(typeId: 6)
+@HiveType(typeId: 8)
 class Message extends HiveObject {
   @HiveField(0)
   final String id;
@@ -66,7 +66,7 @@ class Message extends HiveObject {
       );
 }
 
-@HiveType(typeId: 7)
+@HiveType(typeId: 9)
 enum MessageType {
   @HiveField(0)
   text,

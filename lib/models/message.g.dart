@@ -8,7 +8,7 @@ part of 'message.dart';
 
 class MessageAdapter extends TypeAdapter<Message> {
   @override
-  final int typeId = 6;
+  final int typeId = 8;
 
   @override
   Message read(BinaryReader reader) {
@@ -63,7 +63,7 @@ class MessageAdapter extends TypeAdapter<Message> {
 
 class MessageTypeAdapter extends TypeAdapter<MessageType> {
   @override
-  final int typeId = 7;
+  final int typeId = 9;
 
   @override
   MessageType read(BinaryReader reader) {

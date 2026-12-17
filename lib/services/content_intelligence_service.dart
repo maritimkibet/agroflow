@@ -217,7 +217,7 @@ class ContentIntelligenceService {
       if (!connectionStatus['instagram']!) return {};
       
       // This would use the actual Instagram access token
-      final token = Secrets.metaApiKey;
+      const token = Secrets.metaApiKey;
       if (token.isEmpty) return {};
       final response = await http.get(
         Uri.parse('https://graph.facebook.com/$mediaId?fields=caption,media_url,media_type&access_token=$token'),

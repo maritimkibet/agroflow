@@ -314,7 +314,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
-                initialValue: _selectedCategory.isEmpty ? null : _selectedCategory,
+                value: _selectedCategory.isEmpty ? null : _selectedCategory,
                 decoration: const InputDecoration(
                   labelText: 'Category',
                   border: OutlineInputBorder(),
@@ -332,7 +332,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
               const SizedBox(height: 16),
               if (_selectedCategory.isNotEmpty) ...[
                 DropdownButtonFormField<String>(
-                  initialValue: _selectedSubcategory.isEmpty ? null : _selectedSubcategory,
+                  value: _selectedSubcategory.isEmpty ? null : _selectedSubcategory,
                   decoration: const InputDecoration(
                     labelText: 'Subcategory',
                     border: OutlineInputBorder(),
@@ -479,7 +479,7 @@ class _AddIncomeDialogState extends State<AddIncomeDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
-                initialValue: _selectedSource.isEmpty ? null : _selectedSource,
+                value: _selectedSource.isEmpty ? null : _selectedSource,
                 decoration: const InputDecoration(
                   labelText: 'Income Source',
                   border: OutlineInputBorder(),

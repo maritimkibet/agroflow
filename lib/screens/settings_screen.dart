@@ -484,7 +484,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               
               // Role Selection
               DropdownButtonFormField<app_user.UserRole>(
-                initialValue: null, // We'll handle this differently
+                value: null, // controlled by onChanged/_updateUserRole
                 decoration: const InputDecoration(
                   labelText: 'My Role',
                   border: OutlineInputBorder(),

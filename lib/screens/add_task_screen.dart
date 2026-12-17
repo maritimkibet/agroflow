@@ -1,5 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/crop_task.dart';
@@ -263,7 +261,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.category),
                   ),
-                  initialValue: _selectedTaskType,
+                  value: _selectedTaskType,
                   items: _availableTaskTypes
                       .map((task) => DropdownMenuItem<String>(
                             value: task['name'] as String,
@@ -289,7 +287,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.priority_high),
                   ),
-                  initialValue: _selectedPriority,
+                  value: _selectedPriority,
                   items: const [
                     DropdownMenuItem(value: 'Low', child: Text('🟢 Low Priority')),
                     DropdownMenuItem(value: 'Medium', child: Text('🟡 Medium Priority')),

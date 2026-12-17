@@ -323,7 +323,7 @@ class _CommunityScreenState extends State<CommunityScreen> with TickerProviderSt
               const Text('Category', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                initialValue: _selectedCategory.isEmpty ? null : _selectedCategory,
+                value: _selectedCategory.isEmpty ? null : _selectedCategory,
                 decoration: const InputDecoration(
                   hintText: 'All Categories',
                   border: OutlineInputBorder(),
@@ -340,7 +340,7 @@ class _CommunityScreenState extends State<CommunityScreen> with TickerProviderSt
               const Text('Crop Type', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                initialValue: _selectedCropType.isEmpty ? null : _selectedCropType,
+                value: _selectedCropType.isEmpty ? null : _selectedCropType,
                 decoration: const InputDecoration(
                   hintText: 'All Crops',
                   border: OutlineInputBorder(),
@@ -356,7 +356,7 @@ class _CommunityScreenState extends State<CommunityScreen> with TickerProviderSt
               const Text('Region', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                initialValue: _selectedRegion.isEmpty ? null : _selectedRegion,
+                value: _selectedRegion.isEmpty ? null : _selectedRegion,
                 decoration: const InputDecoration(
                   hintText: 'All Regions',
                   border: OutlineInputBorder(),
